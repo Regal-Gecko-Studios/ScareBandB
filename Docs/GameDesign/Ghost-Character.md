@@ -21,10 +21,22 @@ sidebar_position: 6
     - [Camera Component / Spring Arm](#camera-component--spring-arm)
   - [Acceptance Criteria](#acceptance-criteria)
   - [Abilities](#abilities)
-  - [Stats](#stats)
   - [Interactions](#interactions)
   - [Proximity Chat](#proximity-chat)
   - [Replication (Networking)](#replication-networking)
+  - [Game Lore](#game-lore)
+    - [Option A:](#option-a)
+  - [Gameplay Loop](#gameplay-loop)
+    - [Option A:](#option-a-1)
+    - [A round consists of:](#a-round-consists-of)
+      - [Notes:](#notes)
+      - [Notes:](#notes-1)
+    - [Twilight](#twilight)
+    - [Progression:](#progression)
+  - [Game Features](#game-features)
+    - [Phase 1 Must Haves:](#phase-1-must-haves)
+  - [Game Goal](#game-goal)
+  - [Game settings](#game-settings)
 
 
 ## Overview
@@ -42,11 +54,10 @@ Enhanced Input system.
 - **Left and right movement are always strafe inputs**.
 - Strafing does **not** rotate the character away from the camera-defined forward.
 - The ghost should remain visually and mechanically oriented to the camera-defined forward direction during movement.
-- **Lock-on behavior**, if enabled later, should still preserve camera-defined forward as the reference for locomotion.
-- For the current test phase, **flight is the default movement behavior**.
-- In flight mode, the player is **not grounded** and is **not constrained to the floor**.
-- In grounded mode, the same directional input rules remain in place, but movement is constrained to ground locomotion.
-- For flight, use **camera-dependent forward movement** with **no inverted yaw**.
+- **Lock-on behavior**, if enabled later, should still preserve camera-defined forward as the reference for locomotion. Meaning instead of camera orbit, the ghost 3d model will turn to face whatever is locked on to.
+- For MVP, the default movement behavior is **standard grounded traversal**. Essentially wsad standard character controller.
+- Enabling flight can be an enabled via an ability that uses stamina.
+- Flying will use wsad for normal traversal but q and e for up and down, **camera-dependent forward movement** with **no inverted yaw**.
 
 ---
 ### Input Actions
@@ -75,6 +86,8 @@ Enhanced Input system.
   - Yaw must remain non-inverted for flight control
 
 #### `IA_FlightToggle`
+- **Sources:**
+- `Spacebar`
 - **Value Type:** `Bool`
 - **Purpose:** Switches between grounded control and flight control for testing
 - **Temporary Use:**
@@ -91,10 +104,12 @@ Enhanced Input system.
 - `S` → `IA_Move` `Y-`
 - `A` → `IA_Move` `X-`
 - `D` → `IA_Move` `X+`
+- - `Q` → `IA_Move` `Z+`
+- - `E` → `IA_Move` `Z-`
 - `Left Stick` → `IA_Move`
 - `Mouse X / Mouse Y` → `IA_Look`
 - Optional test key:
-  - `F` or `Spacebar` → `IA_FlightToggle`
+  - `Spacebar` → `IA_FlightToggle`
 
 
 
@@ -215,16 +230,6 @@ Starting abilities now:
 
 **Recharge:** Interact with electronic items to drain them and regain stamina (Ghost Juice).
 
-## Stats
-
-Holder for
-   - Scare Events
-       - Scare Locations
-       - Scare NPC Activity
-       - Scare NPC
-- Scare Points Derrived form those events
-
-Stamina
 
 
 ## Interactions
@@ -236,3 +241,98 @@ Multiplayer characters will be able to use their own voice for certain abilities
 ## Replication (Networking)
 
 All player locations, Animations playing, etc...
+
+## Game Lore
+
+### Option A:
+You and your friends are recently deceased people recruited by Scare B&B to scare people out of houses. Your boss is a reaper that gives you assignments. Sort of a monster's Inc type beat. in order to rest you have to scare out peole from x houses.
+
+Vibe is light, funny, non-serious, and more game oriented. Scare people out of the house in three rounds to win the game. Subsequent sessions or rounds introduce differernt locations entirely as part of the "assignment" vibe. A employed ghost type beat.
+
+
+## Gameplay Loop
+
+### Option A:
+A gameplay session is divided into 3 rounds, or Days.
+
+### A round consists of:
+- During the Day (10 mins)
+    - Gather information
+      - Listen to conversations from the humans
+      - Recognize patterns in their movement and habbits
+      - Search the house for available Items or Interactables.
+    - Strategize with other players to lay traps and set up ideas for night time attack.
+    - No Abilities
+  #### Notes:
+  scares during the day are possible, and yield more points, however the humans will scramble their decisions for plans and their behavior accordingly.
+
+  - Example: Marybeth and Donna are talking about swimming at night. Player 1 hears this and decides to leave them alone and set a trap near the pool, or decide to go out to the pool for a scare. PLayer 2 however finds marybeth in the bathroom and scares her. This now triggers Marybeth to not go to the pool and instead stay in her bedroom. This screws up PLayer 1's plan, but PLayer 2 gets x2 scare points.
+  - Daytime ablities that ARE allowed will cost a lot. NPCs are more difficult to scare, but if you do, its a big payoff.
+
+- During the Night (10 mins)
+  - Execute on the information gathered
+    - NPCs will be doing what they talked about in the day
+    - Locations will be known by players in advance, giving them a head start on the scares
+    - House map is familiar now and easier to navigate
+  - Traps are tripped
+  - Abilities are enabled
+  #### Notes:
+  NPCs scare easier.
+  
+### Twilight
+ - Choose new powers based on fear points via computer in the attic.
+ - Synergize with players powers
+ - Discuss plan for player playstyle diversity
+ - Begin next round once all players finish their loadouts
+
+### Progression:
+You and your friends must scare everyone out before 3 days pass. if not, you lose. if you win, it takes you to a different house. You begin a new session.
+
+## Game Features
+
+### Phase 1 Must Haves: 
+- NPCs hold a value for current fear
+  - NPCs must somehow aquire fear from Ghost Interactions
+- NPCs must navigate the world
+  - Interaction points
+- Ghosts can pick up and interact with physics based objects.
+  - Ghosts Need Stamina that drains when interacting with objects
+
+
+**NPC Class**
+- Skeletal Mesh
+- MovementController
+- Simple capsule collision
+- View Cone (Collider most likely)
+- Billboard Sprite with transform above head.
+- Audio Player
+
+**NPC Personalities, and fears**
+
+**Simple:** NPCs are all the same fundamentally
+  - Wander around
+  - Conversations
+  - Specific Fears
+    - Scared of the dark: x2 scare points for scares in night time
+    - Glutton: Always eating, cooking, drinking
+    - Skeptic: x0.3 multiplier to being scared, more difficult in general
+
+**Expanded:** NPCs have attributes based on personalities that drive actions
+  - Fear Tolerance
+  - Skepticism
+  - Health
+  - Toilet
+  - Hunger
+  - Thirst
+
+**Ghost Attributes**
+Holder for
+   - Scare Events
+       - Scare Locations
+       - Scare NPC Activity
+       - Scare NPC
+- Scare Points Derrived form those events
+
+## Game Goal
+
+## Game settings
